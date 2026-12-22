@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -303,10 +304,8 @@ func missingFrom(entries []crdt.MapEntry[uint64, string], have map[uint64]crdt.M
 // reasonFor labels a repair in the log so an operator can tell a replica that
 // was missing its copy from one whose copy had drifted.
 func reasonFor(node string, stale []string) string {
-	for _, s := range stale {
-		if s == node {
-			return "diverged"
-		}
+	if slices.Contains(stale, node) {
+		return "diverged"
 	}
 	return "absent"
 }

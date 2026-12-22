@@ -139,10 +139,7 @@ func putBytes(t *testing.T, client chunkv1.ChunkStoreClient, id string, data []b
 		t.Fatalf("send header: %v", err)
 	}
 	for off := 0; off < len(data); off += 32 * 1024 {
-		end := off + 32*1024
-		if end > len(data) {
-			end = len(data)
-		}
+		end := min(off+32*1024, len(data))
 		if err := stream.Send(&chunkv1.PutRequest{Body: &chunkv1.PutRequest_Data{Data: data[off:end]}}); err != nil {
 			t.Fatalf("send data: %v", err)
 		}
@@ -632,8 +629,7 @@ func TestGRPCServer_ShutdownDeadlineForcesStop(t *testing.T) {
 	}
 	defer conn.Close()
 	client := chunkv1.NewChunkStoreClient(conn)
-	streamCtx, streamCancel := context.WithCancel(context.Background())
-	defer streamCancel()
+	streamCtx := t.Context()
 	// local_only keeps this lifecycle probe on the local store; the server
 	// was built without a coordinator since this test is about shutdown, not
 	// replication.

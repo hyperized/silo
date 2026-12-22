@@ -770,8 +770,7 @@ func TestServer_ServeLogsConnectionError(t *testing.T) {
 	}
 	logged := make(chan struct{}, 1)
 	srv := nbd.NewServer(&backend{dev: &memDevice{}}, slog.New(signalHandler{ch: logged}))
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go func() { _ = srv.Serve(ctx, ln) }()
 
 	conn, err := net.Dial("tcp", ln.Addr().String())
@@ -839,29 +838,29 @@ func TestServer_ConcurrentRequestsAreCorrelatedByHandle(t *testing.T) {
 	c.exportName("vol", true)
 
 	// Seed every distinct extent we'll read so the data is stable.
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		payload := []byte{byte('A' + i)}
 		c.write(buildRequest(1, uint64(i)*8, 1, uint64(100+i)))
 		c.write(payload)
 	}
 	// Drain the 8 write replies (order does not matter; writes carry no data).
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		c.readOneReply(0)
 	}
 
 	// Fire 16 reads back-to-back without reading any reply in between, so the
 	// server has them all in flight at once.
 	const reads = 16
-	for i := 0; i < reads; i++ {
+	for i := range reads {
 		c.write(buildRequest(0, uint64(i%8)*8, 1, uint64(1000+i)))
 	}
 	// Match each reply to its request by handle; require every handle to come
 	// back exactly once.
 	pending := map[uint64]byte{}
-	for i := 0; i < reads; i++ {
+	for i := range reads {
 		pending[uint64(1000+i)] = byte('A' + (i % 8))
 	}
-	for i := 0; i < reads; i++ {
+	for range reads {
 		rep := c.readOneReply(1)
 		want, ok := pending[rep.handle]
 		if !ok {

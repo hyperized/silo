@@ -40,10 +40,7 @@ func FuzzReplicas(f *testing.F) {
 				t.Fatalf("Replicas returned an unknown node %q", id)
 			}
 		}
-		expected := n
-		if expected > numNodes {
-			expected = numNodes
-		}
+		expected := min(n, numNodes)
 		if n <= 0 {
 			expected = 0
 		}

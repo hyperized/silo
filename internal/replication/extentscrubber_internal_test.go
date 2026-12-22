@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -70,12 +71,7 @@ func (c *fakeExtCatalog) Merge(v string, entries []crdt.MapEntry[uint64, string]
 }
 
 func hasVol(xs []string, x string) bool {
-	for _, v := range xs {
-		if v == x {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(xs, x)
 }
 
 // applies to addr for vol, scanning the shared fakeEpeers record.

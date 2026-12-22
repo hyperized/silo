@@ -393,7 +393,7 @@ func TestVolume_Trim(t *testing.T) {
 			if err := v.Trim(tc.off, tc.length); err != nil {
 				t.Fatalf("Trim: %v", err)
 			}
-			for idx := uint64(0); idx < 4; idx++ {
+			for idx := range uint64(4) {
 				got := make([]byte, es)
 				if _, err := v.ReadAt(got, int64(idx)*es); err != nil {
 					t.Fatalf("ReadAt extent %d: %v", idx, err)

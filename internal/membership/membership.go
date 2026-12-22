@@ -116,7 +116,7 @@ type Event struct {
 	DataAddress   string    `json:"data_address,omitempty"`
 	State         State     `json:"state"`
 	Incarnation   uint64    `json:"incarnation"`
-	At            time.Time `json:"at,omitempty"`
+	At            time.Time `json:"at"`
 	CapacityBytes int64     `json:"capacity_bytes,omitempty"`
 	UsedBytes     int64     `json:"used_bytes,omitempty"`
 	Pressured     bool      `json:"pressured,omitempty"`

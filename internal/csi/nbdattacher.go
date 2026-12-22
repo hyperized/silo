@@ -371,9 +371,7 @@ func (a *NBDAttacher) closing() bool {
 // unnoticed until the kernel's reconnect window expires and fails the
 // volume's I/O.
 func (a *NBDAttacher) startLinkCheck(interval time.Duration) {
-	a.wg.Add(1)
-	go func() {
-		defer a.wg.Done()
+	a.wg.Go(func() {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for {
@@ -384,7 +382,7 @@ func (a *NBDAttacher) startLinkCheck(interval time.Duration) {
 				a.checkUnwatched()
 			}
 		}
-	}()
+	})
 }
 
 // checkUnwatched probes, in parallel, every healthy session that has no
@@ -402,11 +400,9 @@ func (a *NBDAttacher) checkUnwatched() {
 	a.mu.Unlock()
 	var wg sync.WaitGroup
 	for _, s := range candidates {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			a.repairIfDead(s)
-		}()
+		})
 	}
 	wg.Wait()
 }

@@ -186,7 +186,7 @@ func ValidateName(name string) error {
 			return fmt.Errorf("%w %q", ErrInvalidName, name)
 		}
 	}
-	for _, seg := range strings.Split(name, "/") {
+	for seg := range strings.SplitSeq(name, "/") {
 		if seg == "" || seg == "." || seg == ".." {
 			return fmt.Errorf("%w %q", ErrInvalidName, name)
 		}

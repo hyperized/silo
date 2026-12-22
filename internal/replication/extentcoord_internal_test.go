@@ -207,7 +207,7 @@ func (p *fakeEpeers) Apply(_ context.Context, addr, vol string, entries []crdt.M
 // recorded, so a test reads p.applied without racing the fan-out goroutines.
 func (p *fakeEpeers) waitApplies(t *testing.T, n int) {
 	t.Helper()
-	for i := 0; i < n; i++ {
+	for i := range n {
 		select {
 		case <-p.applyCh:
 		case <-time.After(2 * time.Second):

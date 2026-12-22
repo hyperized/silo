@@ -188,10 +188,7 @@ func putOne(b *testing.B, client chunkv1.ChunkStoreClient, id string, data []byt
 	// the 4 MiB chunk case, mirroring the writer SDK's frame size.
 	const frame = 64 << 10
 	for off := 0; off < len(data); off += frame {
-		end := off + frame
-		if end > len(data) {
-			end = len(data)
-		}
+		end := min(off+frame, len(data))
 		if err := stream.Send(&chunkv1.PutRequest{Body: &chunkv1.PutRequest_Data{Data: data[off:end]}}); err != nil {
 			b.Fatalf("Put data: %v", err)
 		}
@@ -497,4 +494,3 @@ func mkdirOrFatal(b *testing.B, ns namespacev1.NamespaceStoreClient, path string
 		b.Fatalf("setup Mkdir %s: %v", path, err)
 	}
 }
-

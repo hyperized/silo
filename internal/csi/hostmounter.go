@@ -144,7 +144,7 @@ func mountOptions(fsType string, flags []string, readOnly bool) []string {
 // both forms count.
 func choosesDiscard(flags []string) bool {
 	for _, f := range flags {
-		for _, o := range strings.Split(f, ",") {
+		for o := range strings.SplitSeq(f, ",") {
 			if o = strings.TrimSpace(o); o == "discard" || o == "nodiscard" || strings.HasPrefix(o, "discard=") {
 				return true
 			}
@@ -176,7 +176,7 @@ func mountsContain(mountsPath, target string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("could not read %s (%w)", mountsPath, err)
 	}
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) >= 2 && fields[1] == target {
 			return true, nil

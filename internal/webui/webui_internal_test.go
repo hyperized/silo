@@ -180,15 +180,13 @@ func TestConcurrentRequests(t *testing.T) {
 	h := newHandler(testFS())
 	var wg sync.WaitGroup
 	for range 32 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for _, target := range []string{"/", "/assets/app-abc123.js", "/favicon.svg"} {
 				if rec := get(h, target); rec.Code != http.StatusOK {
 					t.Errorf("%s status = %d", target, rec.Code)
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }

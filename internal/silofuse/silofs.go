@@ -331,10 +331,7 @@ func (fs *SiloFS) Read(_, fh, offset uint64, size uint32) ([]byte, fuse.Errno) {
 	if offset >= uint64(len(h.buf)) {
 		return nil, fuse.OK
 	}
-	end := offset + uint64(size)
-	if end > uint64(len(h.buf)) {
-		end = uint64(len(h.buf))
-	}
+	end := min(offset+uint64(size), uint64(len(h.buf)))
 	out := make([]byte, end-offset)
 	copy(out, h.buf[offset:end])
 	return out, fuse.OK

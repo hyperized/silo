@@ -448,7 +448,7 @@ func TestMembership_ConcurrentApplyIsRaceFree(t *testing.T) {
 	// just confirms we converged on something sensible.
 	m, _ := New("self", "self:1", "self:2")
 	var wg sync.WaitGroup
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()

@@ -192,7 +192,7 @@ test-nbd-kernel: ## Run the NBD attach/reconnect test against a real kernel (pri
 	@docker run --rm --privileged --network host \
 	  -v "$(CURDIR)":/src -w /src \
 	  -v silo-gomod:/go/pkg/mod -v silo-gocache:/root/.cache/go-build \
-	  golang:1.25-alpine \
+	  golang:1.27-alpine \
 	  go test -tags integration -count=1 -run TestKernel -v ./internal/nbdclient/
 
 bench: ## Run the data-plane benchmarks (crypto, chunk store, placement, peers, volume, extent map).
@@ -201,25 +201,13 @@ bench: ## Run the data-plane benchmarks (crypto, chunk store, placement, peers, 
 bench-cluster: ## Run end-to-end cluster benchmarks (spawns 3 real silod processes; build-tag 'integration').
 	@go test -run='^$$' -bench='^BenchmarkCluster' -benchmem -timeout=10m -tags=integration ./test/integration/...
 
-fuzz: ## Fuzz the parse/merge/placement boundaries on demand (override: make fuzz FUZZTIME=60s).
-	@go test -run='^$$' -fuzz='^FuzzReadMessage$$'  -fuzztime=$(FUZZTIME) ./internal/gossip/
-	@go test -run='^$$' -fuzz='^FuzzDecryptChunk$$' -fuzztime=$(FUZZTIME) ./internal/crypto/
-	@go test -run='^$$' -fuzz='^FuzzValidateID$$'   -fuzztime=$(FUZZTIME) ./internal/chunkstore/
-	@go test -run='^$$' -fuzz='^FuzzMerge$$'        -fuzztime=$(FUZZTIME) ./internal/membership/
-	@go test -run='^$$' -fuzz='^FuzzReplicas$$'     -fuzztime=$(FUZZTIME) ./internal/placement/
-	@go test -run='^$$' -fuzz='^FuzzLoadCA$$'       -fuzztime=$(FUZZTIME) ./internal/clustertls/
-	@go test -run='^$$' -fuzz='^FuzzClockMonotonic$$' -fuzztime=$(FUZZTIME) ./internal/hlc/
-	@go test -run='^$$' -fuzz='^FuzzORSetConverges$$' -fuzztime=$(FUZZTIME) ./internal/crdt/
-	@go test -run='^$$' -fuzz='^FuzzLWWMapConverges$$' -fuzztime=$(FUZZTIME) ./internal/crdt/
-	@go test -run='^$$' -fuzz='^FuzzNamespaceConverges$$' -fuzztime=$(FUZZTIME) ./internal/namespace/
-	@go test -run='^$$' -fuzz='^FuzzNamespaceMergeBytes$$' -fuzztime=$(FUZZTIME) ./internal/namespace/
-	@go test -run='^$$' -fuzz='^FuzzNamespacePaths$$' -fuzztime=$(FUZZTIME) ./internal/namespace/
-	@go test -run='^$$' -fuzz='^FuzzStoreOpen$$' -fuzztime=$(FUZZTIME) ./internal/bootstraptoken/
-	@go test -run='^$$' -fuzz='^FuzzRedeem$$' -fuzztime=$(FUZZTIME) ./internal/bootstraptoken/
-	@go test -run='^$$' -fuzz='^FuzzConfigLoad$$' -fuzztime=$(FUZZTIME) ./internal/config/
-	@go test -run='^$$' -fuzz='^FuzzLoadAuthConfig$$' -fuzztime=$(FUZZTIME) ./cmd/siloctl/
-	@go test -run='^$$' -fuzz='^FuzzChunkIDAlwaysValid$$' -fuzztime=$(FUZZTIME) ./internal/writer/
-	@go test -run='^$$' -fuzz='^FuzzReplayLog$$' -fuzztime=$(FUZZTIME) ./internal/extentmap/
+fuzz: ## Fuzz every Fuzz* target on demand (override: make fuzz FUZZTIME=60s).
+	@list=$$(go test -list '^Fuzz' ./...) || { printf '%s\n' "$$list" >&2; exit 1; }; \
+	printf '%s\n' "$$list" | awk '/^Fuzz/ { t[n++] = $$1 } /^ok/ { for (i = 0; i < n; i++) print $$2, t[i]; n = 0 }' | \
+	while read -r pkg name; do \
+	  echo "fuzz $$pkg $$name"; \
+	  go test -run='^$$' -fuzz="^$$name$$" -fuzztime=$(FUZZTIME) "$$pkg" || exit 1; \
+	done
 
 proto: ## Regenerate protobuf and gRPC code. Requires Docker; uses bufbuild/buf.
 	@if ! docker info >/dev/null 2>&1; then \

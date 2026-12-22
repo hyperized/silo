@@ -131,10 +131,7 @@ func (s *ChunkService) Get(req *chunkv1.GetRequest, stream chunkv1.ChunkStore_Ge
 	}
 
 	for off := 0; off < len(data); off += dataFrameSize {
-		end := off + dataFrameSize
-		if end > len(data) {
-			end = len(data)
-		}
+		end := min(off+dataFrameSize, len(data))
 		if err := stream.Send(&chunkv1.GetResponse{
 			Body: &chunkv1.GetResponse_Data{Data: data[off:end]},
 		}); err != nil {

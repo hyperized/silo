@@ -112,10 +112,10 @@ func (b *NamespaceBackend) volumePath(name string) (string, error) { return join
 // ensureDir creates dir and every ancestor, treating an already-existing
 // component as success — the silo equivalent of `mkdir -p` for the /csi tree.
 func (b *NamespaceBackend) ensureDir(ctx context.Context, dir string) error {
-	path := ""
-	for _, seg := range strings.Split(strings.Trim(dir, "/"), "/") {
-		path += "/" + seg
-		if _, err := b.client.Mkdir(ctx, &namespacev1.MkdirRequest{Path: path}); err != nil && status.Code(err) != codes.AlreadyExists {
+	var path strings.Builder
+	for seg := range strings.SplitSeq(strings.Trim(dir, "/"), "/") {
+		path.WriteString("/" + seg)
+		if _, err := b.client.Mkdir(ctx, &namespacev1.MkdirRequest{Path: path.String()}); err != nil && status.Code(err) != codes.AlreadyExists {
 			return err
 		}
 	}

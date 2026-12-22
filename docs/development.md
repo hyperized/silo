@@ -1,6 +1,6 @@
 # Development
 
-Requirements: Go 1.25+, and Docker for the local cluster and image builds.
+Requirements: Go 1.27+, and Docker for the local cluster and image builds.
 
 ## Build and test
 

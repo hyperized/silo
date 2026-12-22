@@ -187,10 +187,7 @@ func (m *MemFS) Read(nodeID, _, offset uint64, size uint32) ([]byte, Errno) {
 	if offset >= uint64(len(n.data)) {
 		return nil, OK // EOF: a zero-length read
 	}
-	end := offset + uint64(size)
-	if end > uint64(len(n.data)) {
-		end = uint64(len(n.data))
-	}
+	end := min(offset+uint64(size), uint64(len(n.data)))
 	out := make([]byte, end-offset)
 	copy(out, n.data[offset:end])
 	return out, OK

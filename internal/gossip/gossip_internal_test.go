@@ -166,7 +166,7 @@ func TestSubsystem_NameMembersAddr(t *testing.T) {
 func TestRemember_RingTrim(t *testing.T) {
 	s := newTestSubsystem(t, "self", "127.0.0.1:0", nil, discardLogger())
 	// PiggybackCap is 4 for test subsystems.
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		s.remember(membership.Event{ID: "n", Incarnation: uint64(i)})
 	}
 	snap := s.piggybackSnapshot()
@@ -253,7 +253,7 @@ func TestPickAlivePeer_EmptyAndPresent(t *testing.T) {
 
 func TestPickHelpers(t *testing.T) {
 	s := newTestSubsystem(t, "self", "127.0.0.1:0", nil, discardLogger())
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		s.members.Apply(membership.Event{
 			ID:          string(rune('a' + i)),
 			Address:     "a:1",
@@ -628,7 +628,7 @@ func TestRunProbeTick_IndirectSuccessClearsTrackerEntry(t *testing.T) {
 	tracker := newSuspectTracker()
 	tracker.start("target", time.Now())
 	// Repeat the tick a few times so the random pick lands on target.
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		s.runProbeTick(tracker)
 		// State must never become Suspect — indirect probe always recovers
 		// when picked, and pinging h1 directly always Acks.
@@ -1592,13 +1592,11 @@ func TestShutdown_IdempotentEarlyReturn(t *testing.T) {
 	}
 	var wg sync.WaitGroup
 	for range 4 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			if err := s.Shutdown(context.Background()); err != nil {
 				t.Errorf("repeat Shutdown: got %v, want nil", err)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }
@@ -1778,7 +1776,7 @@ func TestShutdownBeforeStart_StartReturnsNil(t *testing.T) {
 // Shutdown running at the same moment, which is what an immediate signal at
 // boot produces. It only fails under -race.
 func TestStartShutdown_Overlap(t *testing.T) {
-	for i := 0; i < 25; i++ {
+	for i := range 25 {
 		s := newTestSubsystem(t, "self", "127.0.0.1:0", nil, discardLogger())
 		done := make(chan error, 1)
 		go func() { done <- s.Start() }()

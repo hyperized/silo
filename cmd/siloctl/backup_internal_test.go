@@ -407,7 +407,7 @@ func TestBackupVerify_ManyMissingCapped(t *testing.T) {
 	clearBackupEnv(t)
 	dir := t.TempDir()
 	chunks := fakeChunks{}
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		chunks["c"+string(rune('a'+i/26))+string(rune('a'+i%26))] = []byte("x")
 	}
 	seedBackup(t, dir, "node-a", t2, chunks)
@@ -447,7 +447,7 @@ func TestBackupRestore(t *testing.T) {
 	clearBackupEnv(t)
 	src := t.TempDir()
 	chunks := fakeChunks{}
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		chunks["chunk-"+string(rune('a'+i))] = []byte("data")
 	}
 	seedBackup(t, src, "node-a", t2, chunks)

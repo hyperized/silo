@@ -71,7 +71,7 @@ func TestReplicas_DeterministicAcrossRings(t *testing.T) {
 	// answer independently.
 	a := placement.New([]string{"node-1", "node-2", "node-3", "node-4"}, 50)
 	b := placement.New([]string{"node-4", "node-1", "node-3", "node-2"}, 50)
-	for i := 0; i < 500; i++ {
+	for i := range 500 {
 		key := fmt.Sprintf("chunk-%d", i)
 		if ra, rb := a.Replicas(key, 3), b.Replicas(key, 3); !reflect.DeepEqual(ra, rb) {
 			t.Fatalf("rings disagree on %q: %v vs %v", key, ra, rb)
@@ -85,7 +85,7 @@ func TestReplicas_WrapAroundHead(t *testing.T) {
 	// both the wrap and non-wrap paths execute, and every key must still
 	// resolve to the only node.
 	r := placement.New([]string{"solo"}, 1)
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		got := r.Replicas(fmt.Sprintf("k-%d", i), 1)
 		if len(got) != 1 || got[0] != "solo" {
 			t.Fatalf("single-node ring returned %v for key %d, want [solo]", got, i)
@@ -99,7 +99,7 @@ func TestReplicas_MinimalMovementOnGrowth(t *testing.T) {
 	after := placement.New([]string{"a", "b", "c", "d"}, placement.DefaultVNodes)
 
 	moved := 0
-	for i := 0; i < keys; i++ {
+	for i := range keys {
 		key := fmt.Sprintf("chunk-%d", i)
 		if before.Replicas(key, 1)[0] != after.Replicas(key, 1)[0] {
 			moved++
@@ -142,7 +142,7 @@ func TestNewWeighted_EqualWeightsMatchNew(t *testing.T) {
 	wNil := placement.NewWeighted(ids, nil, 64)
 	wOnes := placement.NewWeighted(ids, map[string]int{"alpha": 1, "bravo": 1, "charlie": 1, "delta": 1}, 64)
 
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		key := "chunk-" + strconv.Itoa(i)
 		want := plain.Replicas(key, 3)
 		if got := wNil.Replicas(key, 3); !reflect.DeepEqual(got, want) {
@@ -161,7 +161,7 @@ func TestNewWeighted_HeavierNodeGetsMoreKeys(t *testing.T) {
 
 	counts := map[string]int{}
 	const n = 20000
-	for i := 0; i < n; i++ {
+	for i := range n {
 		primary := ring.Replicas("k-"+strconv.Itoa(i), 1)[0]
 		counts[primary]++
 	}

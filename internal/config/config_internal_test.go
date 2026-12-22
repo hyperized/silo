@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"strings"
 	"testing"
@@ -239,9 +240,7 @@ func TestLoad_DiskThresholdErrors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := map[string]string{"SILO_NODE_ID": "n", "SILO_ENCRYPTION_KEY": validBase64Key(t)}
-			for k, v := range tc.env {
-				env[k] = v
-			}
+			maps.Copy(env, tc.env)
 			_, err := Load(envMap(env))
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("got %v, want substring %q", err, tc.want)
@@ -890,9 +889,7 @@ func TestLoad_BackupSettings(t *testing.T) {
 				"SILO_NODE_ID":        "n1",
 				"SILO_ENCRYPTION_KEY": validBase64Key(t),
 			}
-			for k, v := range tc.env {
-				env[k] = v
-			}
+			maps.Copy(env, tc.env)
 			cfg, err := Load(envMap(env))
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {

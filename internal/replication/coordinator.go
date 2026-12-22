@@ -152,7 +152,7 @@ func (c *Coordinator) Write(ctx context.Context, chunkID string, data []byte) (c
 		gotInfo bool
 		errs    []error
 	)
-	for i := 0; i < len(targets); i++ {
+	for i := range targets {
 		r := <-results
 		if r.err != nil {
 			errs = append(errs, r.err)
@@ -193,7 +193,7 @@ func (c *Coordinator) storeOne(ctx context.Context, target, chunkID string, data
 // been reached, logging any shortfall so the scrubber's later healing is
 // explainable in the logs.
 func (c *Coordinator) drain(results <-chan storeResult, count int, chunkID string) {
-	for i := 0; i < count; i++ {
+	for range count {
 		if r := <-results; r.err != nil {
 			c.logger.Warn("replica write fell short of full replication; the scrubber will re-form the missing copy",
 				"chunk", chunkID, "error", r.err)

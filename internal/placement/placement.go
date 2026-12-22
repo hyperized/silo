@@ -70,10 +70,7 @@ func NewWeighted(nodeIDs []string, weights map[string]int, vnodes int) *Ring {
 
 	points := make([]point, 0, len(nodes)*vnodes)
 	for _, id := range nodes {
-		w := weights[id]
-		if w < 1 {
-			w = 1
-		}
+		w := max(weights[id], 1)
 		for i := 0; i < w*vnodes; i++ {
 			points = append(points, point{hash: hashVNode(id, i), node: id})
 		}
