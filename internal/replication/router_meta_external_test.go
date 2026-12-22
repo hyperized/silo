@@ -27,7 +27,7 @@ func TestRouter_MetaReplicasIgnoresPressureSteering(t *testing.T) {
 	plain := replication.NewRouter(m)
 
 	diverged := false
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		k := "vol-" + strconv.Itoa(i)
 		meta := steered.MetaReplicas(k, 3)
 		if want := plain.Replicas(k, 3); !reflect.DeepEqual(meta, want) {

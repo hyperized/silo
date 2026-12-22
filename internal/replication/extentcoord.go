@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/hyperized/silo/internal/crdt"
 	"github.com/hyperized/silo/internal/hlc"
@@ -383,7 +384,7 @@ func (c *ExtentCoordinator) localAck(volumeID string, replicas []string, persist
 // drain consumes the remaining count fan-out results after quorum, logging any
 // shortfall so the extent scrubber's later repair is explainable.
 func (c *ExtentCoordinator) drain(results <-chan error, count int, volumeID string) {
-	for i := 0; i < count; i++ {
+	for range count {
 		if err := <-results; err != nil {
 			c.logger.Warn("extent-map replica update fell short of full replication; the scrubber will repair it", "volume", volumeID, "error", err)
 		}
@@ -396,12 +397,7 @@ func (c *ExtentCoordinator) errNoReplicas(volumeID string) error {
 
 // containsNode reports whether id is in ids.
 func containsNode(ids []string, id string) bool {
-	for _, x := range ids {
-		if x == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ids, id)
 }
 
 // mapEntries pairs indexes and chunkIDs into CRDT map entries stamped with ts.

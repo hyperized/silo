@@ -598,15 +598,13 @@ func forEach(parent context.Context, n int, items []string, fn func(context.Cont
 	)
 	work := make(chan string)
 	for range min(n, len(items)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for item := range work {
 				if err := fn(ctx, item); err != nil {
 					once.Do(func() { firstErr = err; cancel() })
 				}
 			}
-		}()
+		})
 	}
 feed:
 	for _, item := range items {

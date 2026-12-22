@@ -36,7 +36,7 @@ func FuzzLWWMapConverges(f *testing.F) {
 		ba := b.Clone()
 		ba.Merge(a)
 
-		for key := uint64(0); key < 4; key++ {
+		for key := range uint64(4) {
 			av, aok := ab.Get(key)
 			bv, bok := ba.Get(key)
 			if av != bv || aok != bok {

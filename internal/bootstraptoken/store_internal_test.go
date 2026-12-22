@@ -167,7 +167,7 @@ func TestRedeem_MultiUseStaysValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Mint: %v", err)
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if err := s.Redeem(plain); err != nil {
 			t.Errorf("Redeem iter %d: %v", i, err)
 		}
@@ -294,14 +294,14 @@ func TestConcurrentMintAndRedeem(t *testing.T) {
 	var wg sync.WaitGroup
 	const n = 16
 	plains := make([]string, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		p, err := s.Mint(0, false)
 		if err != nil {
 			t.Fatalf("Mint: %v", err)
 		}
 		plains[i] = p
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		wg.Add(1)
 		go func(p string) {
 			defer wg.Done()

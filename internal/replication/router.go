@@ -240,10 +240,7 @@ func capacityWeights(nodes []membership.Node) map[string]int {
 		w := 1
 		if n.CapacityBytes > 0 {
 			// n.CapacityBytes >= minCap > 0, so this rounds to at least 1.
-			w = int((n.CapacityBytes + minCap/2) / minCap)
-			if w > maxCapacityWeight {
-				w = maxCapacityWeight
-			}
+			w = min(int((n.CapacityBytes+minCap/2)/minCap), maxCapacityWeight)
 		}
 		weights[n.ID] = w
 		if w != 1 {

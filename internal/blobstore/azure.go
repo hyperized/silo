@@ -7,7 +7,6 @@ import (
 	"sync"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
-	"github.com/Azure/azure-sdk-for-go/sdk/azcore/to"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blob"
@@ -123,7 +122,7 @@ func (t *azureTarget) List(ctx context.Context, prefix string) ([]ObjectInfo, er
 	if err != nil {
 		return nil, err
 	}
-	pager := client.NewListBlobsFlatPager(t.container, &azblob.ListBlobsFlatOptions{Prefix: to.Ptr(listKey(t.prefix, prefix))})
+	pager := client.NewListBlobsFlatPager(t.container, &azblob.ListBlobsFlatOptions{Prefix: new(listKey(t.prefix, prefix))})
 	var out []ObjectInfo
 	for pager.More() {
 		page, err := pager.NextPage(ctx)

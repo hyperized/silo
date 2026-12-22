@@ -62,7 +62,7 @@ func TestClock_NowIsMonotonicWithFrozenPhysicalTime(t *testing.T) {
 		t.Fatalf("first Now = %+v, want {1000,0,self}", first)
 	}
 	prev := first
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		got := c.Now()
 		if !got.After(prev) {
 			t.Fatalf("Now not strictly increasing: %s then %s", prev, got)

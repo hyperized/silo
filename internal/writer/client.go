@@ -105,10 +105,7 @@ func (w *Writer) putChunk(ctx context.Context, id string, data []byte) error {
 		return fmt.Errorf("writer: could not send the header for chunk %s (%w)", id, err)
 	}
 	for off := 0; off < len(data); off += putFrameSize {
-		end := off + putFrameSize
-		if end > len(data) {
-			end = len(data)
-		}
+		end := min(off+putFrameSize, len(data))
 		if err := stream.Send(&chunkv1.PutRequest{Body: &chunkv1.PutRequest_Data{Data: data[off:end]}}); err != nil {
 			return fmt.Errorf("writer: could not send data for chunk %s (%w)", id, err)
 		}

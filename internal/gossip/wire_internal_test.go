@@ -53,7 +53,7 @@ func TestWire_RejectsOversizedFrameOnRead(t *testing.T) {
 func TestWire_RejectsOversizedPayloadOnWrite(t *testing.T) {
 	// Fill the piggyback so JSON-encoded body exceeds MaxMessageBytes.
 	big := make([]membership.Event, 0, 5000)
-	for i := 0; i < 5000; i++ {
+	for range 5000 {
 		big = append(big, membership.Event{
 			ID:      "node-with-a-very-long-identifier-to-pad-the-frame-",
 			Address: "long-host-name.example.invalid:65535",

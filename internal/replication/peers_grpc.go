@@ -86,10 +86,7 @@ func (p *GRPCPeers) Store(ctx context.Context, addr, id string, data []byte) (ch
 		return chunkstore.Info{}, fmt.Errorf("replication: could not send the replica header for chunk %q to peer %s (%w)", id, addr, err)
 	}
 	for off := 0; off < len(data); off += replicaFrameSize {
-		end := off + replicaFrameSize
-		if end > len(data) {
-			end = len(data)
-		}
+		end := min(off+replicaFrameSize, len(data))
 		if err := stream.Send(&chunkv1.PutRequest{Body: &chunkv1.PutRequest_Data{Data: data[off:end]}}); err != nil {
 			return chunkstore.Info{}, fmt.Errorf("replication: could not send replica data for chunk %q to peer %s (%w)", id, addr, err)
 		}

@@ -128,10 +128,7 @@ func (s *Session) handleInit(h InHeader, body []byte) error {
 	if err != nil {
 		return s.reply(h.Unique, EINVAL, nil)
 	}
-	minor := uint32(KernelMinorVersion)
-	if in.Minor < minor {
-		minor = in.Minor
-	}
+	minor := min(in.Minor, uint32(KernelMinorVersion))
 	out := newLE(64).
 		u32(KernelVersion).u32(minor).
 		u32(in.MaxReadahead).u32(0). // max_readahead, flags

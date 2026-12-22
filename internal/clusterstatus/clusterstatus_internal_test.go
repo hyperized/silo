@@ -99,15 +99,13 @@ func TestSnapshotCache_BurstBuildsOnce(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make(chan error, callers)
 	for range callers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			body, err := c.get(context.Background())
 			if err == nil && string(body) != "x\n" {
 				err = errors.New("unexpected body " + string(body))
 			}
 			errs <- err
-		}()
+		})
 	}
 	// The clock never moves, so a caller arriving after the build finished
 	// hits the cache: the count is one whatever the scheduling.

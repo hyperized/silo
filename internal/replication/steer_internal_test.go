@@ -1,6 +1,7 @@
 package replication
 
 import (
+	"slices"
 	"strconv"
 	"testing"
 
@@ -16,12 +17,7 @@ func pset(ids ...string) map[string]struct{} {
 }
 
 func contains(ids []string, want string) bool {
-	for _, id := range ids {
-		if id == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ids, want)
 }
 
 func TestSteer_SkipsSinglePressuredPrimary(t *testing.T) {
@@ -158,7 +154,7 @@ func TestRouter_SteersAwayFromPressuredNode(t *testing.T) {
 
 	countPrimary := func(r *Router) int {
 		onB := 0
-		for i := 0; i < 6000; i++ {
+		for i := range 6000 {
 			if r.Replicas("k-"+strconv.Itoa(i), 3)[0] == "b" {
 				onB++
 			}
@@ -183,7 +179,7 @@ func TestRouter_SteeringNoOpWhenNothingPressured(t *testing.T) {
 	}
 	steered := NewRouter(m, WithPressureSteering(true))
 	plain := NewRouter(m, WithPressureSteering(false))
-	for i := 0; i < 500; i++ {
+	for i := range 500 {
 		k := "k-" + strconv.Itoa(i)
 		if got, want := steered.Replicas(k, 2), plain.Replicas(k, 2); !equalIDs(got, want) {
 			t.Fatalf("with nothing pressured, steering must match the plain ring: %v vs %v", got, want)

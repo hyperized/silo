@@ -77,10 +77,7 @@ func (s *ExtentService) Get(req *extentv1.GetRequest, stream extentv1.ExtentMap_
 	}
 	entries := s.store.Snapshot(req.GetVolumeId())
 	for off := 0; off < len(entries); off += extentGetBatch {
-		end := off + extentGetBatch
-		if end > len(entries) {
-			end = len(entries)
-		}
+		end := min(off+extentGetBatch, len(entries))
 		if err := stream.Send(&extentv1.GetResponse{Entries: entriesToProto(entries[off:end])}); err != nil {
 			return err
 		}

@@ -404,9 +404,7 @@ func TestLocal_Concurrent(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make(chan error, n*3)
 	for i := range n {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			name := fmt.Sprintf("chunks/%02d", i)
 			want := strings.Repeat("x", i+1)
 			if err := tgt.Put(ctx, name, []byte(want)); err != nil {
@@ -424,7 +422,7 @@ func TestLocal_Concurrent(t *testing.T) {
 			if _, err := tgt.List(ctx, "chunks/"); err != nil {
 				errs <- err
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	close(errs)
@@ -557,9 +555,7 @@ func TestLocal_PutIfAbsent(t *testing.T) {
 		wins := 0
 		errs := make(chan error, n)
 		for i := range n {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			wg.Go(func() {
 				created, err := tgt.PutIfAbsent(ctx, "chunks/same", []byte(fmt.Sprintf("writer-%d", i)))
 				if err != nil {
 					errs <- err
@@ -570,7 +566,7 @@ func TestLocal_PutIfAbsent(t *testing.T) {
 					wins++
 					mu.Unlock()
 				}
-			}()
+			})
 		}
 		wg.Wait()
 		close(errs)

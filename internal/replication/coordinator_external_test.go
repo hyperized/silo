@@ -523,7 +523,7 @@ func TestCoordinator_UnboundedPeerSendsWhenZero(t *testing.T) {
 	c := replication.New(place, &fakeLocal{}, peers, 3, discardLogger(), replication.WithMaxConcurrentWrites(0))
 
 	go func() { _, _ = c.Write(context.Background(), "c1", nil) }()
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		select {
 		case <-peers.entered:
 		case <-time.After(2 * time.Second):

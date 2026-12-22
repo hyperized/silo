@@ -1360,7 +1360,7 @@ func (n *Namespace) primaryChildLocked(dir *Inode, name string) (string, bool) {
 // traversal so a name can never escape its directory.
 func splitPath(p string) ([]string, error) {
 	out := make([]string, 0)
-	for _, seg := range strings.Split(p, "/") {
+	for seg := range strings.SplitSeq(p, "/") {
 		switch seg {
 		case "", ".":
 			continue

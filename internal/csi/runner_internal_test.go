@@ -2,6 +2,7 @@ package csi
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -43,9 +44,9 @@ func (r *recordingRunner) run(_ context.Context, name string, args ...string) ([
 }
 
 func (r *recordingRunner) lastFor(name string) []string {
-	for i := len(r.calls) - 1; i >= 0; i-- {
-		if r.calls[i][0] == name {
-			return r.calls[i]
+	for _, v := range slices.Backward(r.calls) {
+		if v[0] == name {
+			return v
 		}
 	}
 	return nil

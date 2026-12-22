@@ -64,7 +64,7 @@ func TestRouter_WeightsRingByCapacity(t *testing.T) {
 	r := NewRouter(m)
 
 	counts := map[string]int{}
-	for i := 0; i < 12000; i++ {
+	for i := range 12000 {
 		counts[r.Replicas("k-"+strconv.Itoa(i), 1)[0]]++
 	}
 	ratio := float64(counts["big"]) / float64(counts["small"])

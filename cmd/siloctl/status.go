@@ -281,14 +281,15 @@ func healthSummary(counts map[statusv1.NodeState]int) string {
 	if len(parts) == 0 {
 		return ""
 	}
-	out := " — "
+	var out strings.Builder
+	out.WriteString(" — ")
 	for i, p := range parts {
 		if i > 0 {
-			out += ", "
+			out.WriteString(", ")
 		}
-		out += p
+		out.WriteString(p)
 	}
-	return out
+	return out.String()
 }
 
 func nodeStateString(s statusv1.NodeState) string {

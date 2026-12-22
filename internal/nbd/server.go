@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"slices"
 	"sync"
@@ -185,9 +186,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		mu.Lock()
 		closing = true
 		live := make(map[net.Conn]*connState, len(conns))
-		for c, cs := range conns {
-			live[c] = cs
-		}
+		maps.Copy(live, conns)
 		mu.Unlock()
 		for c, cs := range live {
 			if cs != nil {
@@ -246,14 +245,12 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 			_ = conn.Close()
 			continue
 		}
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			defer untrack(conn)
 			if err := s.serveConn(ctx, conn, register); err != nil {
 				s.logger.Warn("nbd connection ended", "error", err)
 			}
-		}()
+		})
 	}
 }
 
@@ -530,12 +527,10 @@ func (cs *connState) readLoop() error {
 // chunk store.
 func (cs *connState) schedule(fn func()) {
 	cs.sem <- struct{}{}
-	cs.inflight.Add(1)
-	go func() {
-		defer cs.inflight.Done()
+	cs.inflight.Go(func() {
 		defer func() { <-cs.sem }()
 		fn()
-	}()
+	})
 }
 
 // reply serializes one full NBD reply (header + optional data) under writeMu

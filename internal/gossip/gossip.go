@@ -513,7 +513,7 @@ func (s *Subsystem) pickHelpers(target string, k int) []membership.Node {
 		return candidates
 	}
 	// Fisher–Yates partial shuffle.
-	for i := 0; i < k; i++ {
+	for i := range k {
 		j := i + rand.IntN(len(candidates)-i) //nolint:gosec // selection randomness, not cryptographic
 		candidates[i], candidates[j] = candidates[j], candidates[i]
 	}
