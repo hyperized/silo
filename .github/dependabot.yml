@@ -21,13 +21,6 @@ updates:
     groups:
       docker-deps:
         update-types: [minor, patch]
-    ignore:
-      # The builder image tracks the go directive in go.mod, which stays at the
-      # oldest supported Go on purpose.
-      - dependency-name: golang
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule:

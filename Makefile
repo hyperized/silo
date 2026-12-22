@@ -192,7 +192,7 @@ test-nbd-kernel: ## Run the NBD attach/reconnect test against a real kernel (pri
 	@docker run --rm --privileged --network host \
 	  -v "$(CURDIR)":/src -w /src \
 	  -v silo-gomod:/go/pkg/mod -v silo-gocache:/root/.cache/go-build \
-	  golang:1.25-alpine \
+	  golang:1.27-alpine \
 	  go test -tags integration -count=1 -run TestKernel -v ./internal/nbdclient/
 
 bench: ## Run the data-plane benchmarks (crypto, chunk store, placement, peers, volume, extent map).
