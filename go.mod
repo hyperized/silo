@@ -1,6 +1,6 @@
 module github.com/hyperized/silo
 
-go 1.27.0
+go 1.27.5
 
 require (
 	cloud.google.com/go/kms v1.31.0
