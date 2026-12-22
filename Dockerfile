@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
         ./cmd/silod
 
 # ---- Runtime stage ----------------------------------------------------------
-FROM alpine:3.21
+FROM alpine:3.25
 
 # tini ensures signals are forwarded to silod (PID 1 quirks).
 # ca-certificates lets silod talk TLS once we add it in later milestones.
