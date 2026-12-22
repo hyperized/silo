@@ -243,7 +243,7 @@ services:
       - silo
 
   grafana:
-    image: grafana/grafana:11.4.0
+    image: grafana/grafana:13.4.0
     container_name: silo-grafana
     restart: unless-stopped
     environment:
