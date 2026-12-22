@@ -28,6 +28,12 @@ linters:
     paths:
       - ui/node_modules
     rules:
+      # gosec G602 does not follow the `len(args) == 0 ||` short-circuit nor
+      # the early return in the subcommand dispatch, and flags every runX.
+      - path: ^cmd/siloctl/
+        linters:
+          - gosec
+        text: "G602"
       - path: _test\.go
         linters:
           - gosec

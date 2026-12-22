@@ -61,13 +61,16 @@ func decodeWriteIn(b []byte) (WriteIn, error) {
 		return WriteIn{}, fmt.Errorf("fuse: WRITE header is %d bytes, need >= %d", len(b), hdr)
 	}
 	size := binary.LittleEndian.Uint32(b[16:20])
-	if len(b)-hdr < int(size) {
-		return WriteIn{}, fmt.Errorf("fuse: WRITE payload is %d bytes, header claims %d", len(b)-hdr, size)
+	payload := b[hdr:]
+	// Compare as uint64: int(size) wraps negative on 32-bit builds and would
+	// pass the length check, then panic in the slice below.
+	if uint64(len(payload)) < uint64(size) {
+		return WriteIn{}, fmt.Errorf("fuse: WRITE payload is %d bytes, header claims %d", len(payload), size)
 	}
 	return WriteIn{
 		Fh:     binary.LittleEndian.Uint64(b[0:8]),
 		Offset: binary.LittleEndian.Uint64(b[8:16]),
-		Data:   b[hdr : hdr+int(size)],
+		Data:   payload[:size], //nolint:gosec // size <= len(payload) checked above
 	}, nil
 }
 
