@@ -155,7 +155,8 @@ jobs:
     name: publish (container images)
     needs: [test, lint, ui]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # the emulated arm64 build of silod alone has taken 19 minutes
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write # push images to GHCR via GITHUB_TOKEN
