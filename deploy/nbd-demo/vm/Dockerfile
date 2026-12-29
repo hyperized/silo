@@ -11,7 +11,7 @@
 #   docker build --platform linux/arm64 -f deploy/nbd-demo/vm/Dockerfile \
 #     --output type=local,dest=deploy/nbd-demo/vm/out .
 
-FROM --platform=linux/arm64 alpine:3.21 AS build
+FROM --platform=linux/arm64 alpine:3.25 AS build
 
 # linux-virt: a VM-tuned kernel + its modules. cpio/gzip: pack the initramfs.
 # e2fsprogs: mkfs.ext4 in the guest. kmod: depmod so guest modprobe resolves
