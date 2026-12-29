@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
         ./cmd/silo-csi
 
 # ---- Runtime stage ----------------------------------------------------------
-FROM alpine:3.21
+FROM alpine:3.25
 
 # Host tooling: e2fsprogs/xfsprogs provide mkfs.ext4/mkfs.xfs; util-linux
 # provides mount/umount/blkid; nbd provides nbd-client for manual recovery
